@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Chrome Dino Clone</title>
+  <meta charset="UTF-8">
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: #f7f7f7;
+      font-family: Arial, sans-serif;
+      text-align: center;
+    }
+
+    canvas {
+      background: white;
+      display: block;
+      margin: 0 auto;
+      border-bottom: 3px solid black;
+    }
+
+    h2 {
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+
+<h2>Press SPACE to Jump 🦖</h2>
+<canvas id="gameCanvas" width="900" height="250"></canvas>
+
+<script>
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+let gameOver = false;
+let score = 0;
+
+let dino = {
+  x: 60,
+  y: 180,
+  width: 40,
+  height: 40,
+  velocity: 0,
+  gravity: 1.2,
+  jumping: false
+};
+
+let obstacle = {
+  x: 900,
+  y: 190,
+  width: 25,
+  height: 40,
+  speed: 6
+};
+
+function drawDino() {
+  ctx.fillStyle = "black";
+  ctx.fillRect(dino.x, dino.y, dino.width, dino.height);
+}
+
+function drawObstacle() {
+  ctx.fillStyle = "black";
+  ctx.fillRect(obstacle.x, obstacle.y, obstacle.width, obstacle.height);
+}
+
+function drawScore() {
+  ctx.font = "20px Arial";
+  ctx.fillText("Score: " + score, 750, 30);
+}
+
+function update() {
+  if (gameOver) return;
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Dino physics
+  dino.velocity += dino.gravity;
+  dino.y += dino.velocity;
+
+  if (dino.y > 180) {
+    dino.y = 180;
+    dino.jumping = false;
+  }
+
+  // Obstacle movement
+  obstacle.x -= obstacle.speed;
+
+  if (obstacle.x < -obstacle.width) {
+    obstacle.x = 900;
+    score++;
+    obstacle.speed += 0.3; // increase difficulty
+  }
+
+  // Collision detection
+  if (
+    dino.x < obstacle.x + obstacle.width &&
+    dino.x + dino.width > obstacle.x &&
+    dino.y < obstacle.y + obstacle.height &&
+    dino.y + dino.height > obstacle.y
+  ) {
+    gameOver = true;
+
+    setTimeout(() => {
+      window.location.href = "index.html";
+      // If you REALLY want local path (only works locally):
+      // window.location.href = "file:///C:/Users/Administrator/Downloads/2k16-main/2k16-main/index.html";
+    }, 1500);
+  }
+
+  drawDino();
+  drawObstacle();
+  drawScore();
+
+  requestAnimationFrame(update);
+}
+
+document.addEventListener("keydown", function(e) {
+  if (e.code === "Space" && !dino.jumping) {
+    dino.velocity = -18;
+    dino.jumping = true;
+  }
+});
+
+update();
+</script>
+
+</body>
+</html>
